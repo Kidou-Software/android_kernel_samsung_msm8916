@@ -232,8 +232,12 @@ int update_dsi_tcon_mdnie_register(struct samsung_display_driver_data *vdd)
 			}
 		} else {
 			if (mdnie_tune_state->index == DSI_CTRL_0)
+			{
 				tune_data_dsi0 = mdnie_data.mdnie_tune_value_dsi0[mdnie_tune_state->mdnie_app][mdnie_tune_state->mdnie_mode][mdnie_tune_state->outdoor];
-			else
+				/* not every scenario has an outdoor table */
+				if (!tune_data_dsi0)
+					tune_data_dsi0 = mdnie_data.mdnie_tune_value_dsi0[mdnie_tune_state->mdnie_app][mdnie_tune_state->mdnie_mode][OUTDOOR_OFF_MODE];
+			} else
 				tune_data_dsi1 = mdnie_data.mdnie_tune_value_dsi1[mdnie_tune_state->mdnie_app][mdnie_tune_state->mdnie_mode][mdnie_tune_state->outdoor];
 		}
 
@@ -266,18 +270,13 @@ int update_dsi_tcon_mdnie_register(struct samsung_display_driver_data *vdd)
 static ssize_t mode_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
-	int buffer_pos = 0;
 	struct mdnie_lite_tun_type *mdnie_tune_state = NULL;
+	int value = 0;
 
-	buffer_pos += snprintf(buf, 256, "Current Mode : ");
-	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list) {
-		buffer_pos += snprintf(buf + buffer_pos, 256, "DSI%d : %s ", mdnie_tune_state->index, mdnie_mode_name[mdnie_tune_state->mdnie_mode]);
-	}
-	buffer_pos += snprintf(buf + buffer_pos, 256, "\n");
+	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list)
+		value = mdnie_tune_state->mdnie_mode;
 
-	DPRINT("%s \n", buf);
-
-	return buffer_pos;
+	return snprintf(buf, 16, "%d\n", value);
 }
 
 static ssize_t mode_store(struct device *dev,
@@ -384,21 +383,15 @@ static ssize_t scenario_store(struct device *dev,
 }
 
 static ssize_t outdoor_show(struct device *dev,
-					      struct device_attribute *attr,
-					      char *buf)
+		struct device_attribute *attr, char *buf)
 {
-	int buffer_pos = 0;
 	struct mdnie_lite_tun_type *mdnie_tune_state = NULL;
+	int value = 0;
 
-	buffer_pos += snprintf(buf, 256, "Current outdoor Mode : ");
-	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list) {
-		buffer_pos += snprintf(buf + buffer_pos, 256, "DSI%d : %s ", mdnie_tune_state->index, outdoor_name[mdnie_tune_state->outdoor]);
-	}
-	buffer_pos += snprintf(buf + buffer_pos, 256, "\n");
+	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list)
+		value = mdnie_tune_state->outdoor;
 
-	DPRINT("%s \n", buf);
-
-	return buffer_pos;
+	return snprintf(buf, 16, "%d\n", value);
 }
 
 static ssize_t outdoor_store(struct device *dev,
